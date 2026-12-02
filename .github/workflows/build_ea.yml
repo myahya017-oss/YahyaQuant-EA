@@ -6,7 +6,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Get Compiler
-        run: git clone --depth 1 https://github.com C:\MT
+        run: git clone --depth 1 https://github.com/ea31337/MT-Platforms C:\MT
       - name: Compile
         run: |
           $me = (Get-ChildItem C:\MT -Filter metaeditor64.exe -Recurse)[0].FullName
