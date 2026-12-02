@@ -1,0 +1,26 @@
+name: Compile MQL5 to EX5
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile MQL5 using MQL Compiler Action
+        uses: gasparov/mql-compiler-action@v1
+        with:
+          file: YahyaQuant_Pyramiding_EA.mq5
+          platform: mt5
+
+      - name: Upload compiled EX5 file
+        uses: actions/upload-artifact@v4
+        with:
+          name: YahyaQuant_Pyramiding_EA_EX5
+          path: YahyaQuant_Pyramiding_EA.ex5
