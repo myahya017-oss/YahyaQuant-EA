@@ -13,31 +13,13 @@ jobs:
       - name: 1. جلب ملفات المستودع
         uses: actions/checkout@v4
 
-      - name: 2. تحميل وتجهيز محرر MetaEditor 5
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path C:\MT5
-          Invoke-WebRequest -Uri "https://mql5.com" -OutFile "C:\MT5\mt5setup.exe"
-          Start-Process -FilePath "C:\MT5\mt5setup.exe" -ArgumentList "/auto" -Wait
-          Start-Sleep -Seconds 15
+      - name: 2. تحويل كود MQL5 إلى EX5 مباشرة
+        uses: ea31337/mql-compile-action@main
+        with:
+          path: YahyaQuant_Pyramiding_EA.mq5
 
-      - name: 3. تحويل كود MQL5 إلى EX5
-        shell: pwsh
-        run: |
-          $metaeditor = Get-ChildItem -Path "C:\Program Files" -Filter "metaeditor64.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-          if ($null -eq $metaeditor) {
-            Write-Error "لم يتم العثور على MetaEditor"
-            exit 1
-          }
-          $sourceFile = (Resolve-Path "YahyaQuant_Pyramiding_EA.mq5").Path
-          & $metaeditor.FullName /compile:"$sourceFile" /log:"compile.log"
-          Start-Sleep -Seconds 5
-          Get-Content "compile.log" -ErrorAction SilentlyContinue
-
-      - name: 4. رفع ملف EX5 الجاهز للتحميل
+      - name: 3. رفع ملف EX5 الجاهز للتحميل
         uses: actions/upload-artifact@v4
         with:
           name: YahyaQuant_Pyramiding_EA_Compiled
-          path: |
-            YahyaQuant_Pyramiding_EA.ex5
-            compile.log
+          path: YahyaQuant_Pyramiding_EA.ex5
