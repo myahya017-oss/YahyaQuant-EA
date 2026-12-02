@@ -6,10 +6,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Get Compiler
-        run: git clone --depth 1 https://github.com/ea31337/MT-Platforms C:\MT
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh repo clone ea31337/MT-Platforms C:\MT -- --depth=1
+          Get-ChildItem C:\MT -Filter "*.7z" -Recurse | ForEach-Object { 7z x $_.FullName -oC:\MT_Extracted -y }
       - name: Compile
         run: |
-          $me = (Get-ChildItem C:\MT -Filter metaeditor64.exe -Recurse)[0].FullName
+          $me = (Get-ChildItem C:\MT_Extracted -Filter "metaeditor64.exe" -Recurse)[0].FullName
           & $me /compile:"$PWD\YahyaQuant_Pyramiding_EA.mq5" /log:b.log
           Get-Content b.log
       - uses: actions/upload-artifact@v4
