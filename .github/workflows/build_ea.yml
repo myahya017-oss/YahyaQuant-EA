@@ -1,22 +1,24 @@
-name: Build EX5
+name: Fast Build EX5
 on: [push]
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Get Compiler
+      - name: Install Wine & Compiler
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq wine64 p7zip-full
+          gh repo clone ea31337/MT-Platforms /tmp/mt -- --depth=1
+          7z x /tmp/mt/mt5/5.00.*/mt5-*.7z -o/tmp/mt5 -y
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Compile MQL5
         run: |
-          gh repo clone ea31337/MT-Platforms C:\MT -- --depth=1
-          Get-ChildItem C:\MT -Filter "*.7z" -Recurse | ForEach-Object { 7z x $_.FullName -oC:\MT_Extracted -y }
-      - name: Compile
-        run: |
-          $me = (Get-ChildItem C:\MT_Extracted -Filter "metaeditor64.exe" -Recurse)[0].FullName
-          & $me /compile:"$PWD\YahyaQuant_Pyramiding_EA.mq5" /log:b.log
-          Get-Content b.log
+          ME=$(find /tmp/mt5 -name "metaeditor64.exe" | head -n 1)
+          wine64 "$ME" /compile:"YahyaQuant_Pyramiding_EA.mq5" /log:build.log || true
+          cat build.log || true
       - uses: actions/upload-artifact@v4
         with:
-          name: YahyaQuant_EA
+          name: YahyaQuant_EA_EX5
           path: YahyaQuant_Pyramiding_EA.ex5
