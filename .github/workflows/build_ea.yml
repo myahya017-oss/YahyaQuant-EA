@@ -13,11 +13,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Compile MQL5 using MQL Compiler Action
-        uses: gasparov/mql-compiler-action@v1
-        with:
-          file: YahyaQuant_Pyramiding_EA.mq5
-          platform: mt5
+      - name: Download MetaEditor 5 Portable
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://github.com" -OutFile "mt5.zip"
+          Expand-Archive -Path "mt5.zip" -DestinationPath "C:\MT5" -Force
+
+      - name: Compile MQL5 to EX5
+        shell: pwsh
+        run: |
+          C:\MT5\metaeditor64.exe /compile:"$PWD\YahyaQuant_Pyramiding_EA.mq5" /inc:"C:\MT5\MQL5" /log:"compile.log"
+          Get-Content "compile.log" -ErrorAction SilentlyContinue
 
       - name: Upload compiled EX5 file
         uses: actions/upload-artifact@v4
