@@ -1,32 +1,18 @@
-name: Compile MQL5 to EX5
-
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
-
+name: Build EX5
+on: [push]
 jobs:
   build:
     runs-on: windows-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Download MetaEditor 5 Portable
-        shell: pwsh
+      - uses: actions/checkout@v4
+      - name: Get Compiler
+        run: git clone --depth 1 https://github.com C:\MT
+      - name: Compile
         run: |
-          Invoke-WebRequest -Uri "https://github.com" -OutFile "mt5.zip"
-          Expand-Archive -Path "mt5.zip" -DestinationPath "C:\MT5" -Force
-
-      - name: Compile MQL5 to EX5
-        shell: pwsh
-        run: |
-          C:\MT5\metaeditor64.exe /compile:"$PWD\YahyaQuant_Pyramiding_EA.mq5" /inc:"C:\MT5\MQL5" /log:"compile.log"
-          Get-Content "compile.log" -ErrorAction SilentlyContinue
-
-      - name: Upload compiled EX5 file
-        uses: actions/upload-artifact@v4
+          $me = (Get-ChildItem C:\MT -Filter metaeditor64.exe -Recurse)[0].FullName
+          & $me /compile:"$PWD\YahyaQuant_Pyramiding_EA.mq5" /log:b.log
+          Get-Content b.log
+      - uses: actions/upload-artifact@v4
         with:
-          name: YahyaQuant_Pyramiding_EA_EX5
+          name: YahyaQuant_EA
           path: YahyaQuant_Pyramiding_EA.ex5
